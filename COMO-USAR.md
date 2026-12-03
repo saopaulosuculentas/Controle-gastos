@@ -17,3 +17,7 @@ O Claude registra o gasto, atualiza a apresentação e publica no `main`.
 - `gastos.csv` guarda os lançamentos: data, pessoa, categoria, descrição, valor, forma de pagamento, comprovante e observação.
 - `config.json` guarda as pessoas, as cores, as categorias e as formas de pagamento.
 - `gerar.py` confere os dados e gera o `README.md` e os slides da pasta `slides/`. Para rodar à mão: `python3 gerar.py` (Python 3.9 ou mais novo, sem bibliotecas extras).
+
+## Página fora do GitHub
+
+O `gerar.py` também gera o `lp.html` (a partir do modelo `lp_modelo.html`), uma página no estilo landing page com os mesmos dados. O Claude publica essa página no claude.ai a cada atualização, sempre no mesmo link.

@@ -25,6 +25,8 @@ CSV = PASTA / "gastos.csv"
 CONFIG = PASTA / "config.json"
 SAIDA = PASTA / "README.md"
 SLIDES = PASTA / "slides"
+LP_MODELO = PASTA / "lp_modelo.html"
+LP = PASTA / "lp.html"
 
 COLUNAS = ["id", "data", "pessoa", "categoria", "descricao", "valor",
            "forma_pagamento", "comprovante", "observacao"]
@@ -330,6 +332,23 @@ def documento(cfg, linhas, versao):
     return "\n".join(o)
 
 
+def pagina(cfg, linhas, agora, notas):
+    dados = {
+        "pessoas": cfg["pessoas"],
+        "atualizado": agora,
+        "notas": "" if notas == NOTAS_PADRAO else notas,
+        "lancamentos": [
+            {"id": r["id"], "data": r["data"].isoformat(), "pessoa": r["pessoa"],
+             "categoria": r["categoria"], "descricao": r["descricao"], "valor": float(r["valor"]),
+             "forma_pagamento": r["forma_pagamento"], "comprovante": r["comprovante"],
+             "observacao": r["observacao"]}
+            for r in linhas
+        ],
+    }
+    js = json.dumps(dados, ensure_ascii=False).replace("</", "<\\/")
+    return LP_MODELO.read_text(encoding="utf-8").replace("__DADOS__", js)
+
+
 def main():
     cfg, linhas, erros = carregar()
     if erros:
@@ -348,8 +367,10 @@ def main():
     (SLIDES / "02-pessoas.svg").write_text(slide_pessoas(cfg, linhas), encoding="utf-8")
     (SLIDES / "03-mes-a-mes.svg").write_text(slide_mensal(cfg, linhas), encoding="utf-8")
     (SLIDES / "04-categorias.svg").write_text(slide_categorias(cfg, linhas, total), encoding="utf-8")
+    notas = ler_notas()
     SAIDA.write_text(documento(cfg, linhas, agora_dt.strftime("%Y%m%d%H%M")), encoding="utf-8")
-    print(f"Gerado: {SAIDA.relative_to(PASTA.parent)} + slides/")
+    LP.write_text(pagina(cfg, linhas, agora, notas), encoding="utf-8")
+    print("Gerado: README.md, slides/ e lp.html")
 
 
 if __name__ == "__main__":

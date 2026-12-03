@@ -1,0 +1,365 @@
+<title>Controle de Gastos</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: uma coluna central de leitura (max 1080px); hero escuro com o total em destaque,
+   depois faixas: pessoas em 3 cartões, gráfico mensal, categorias, lista de lançamentos, anotações. */
+:root {
+  --bg: #0A0910;
+  --surface: #14121C;
+  --surface-2: #1C1928;
+  --line: #2A2539;
+  --fg: #FFFFFF;
+  --muted: #A49DB8;
+  --faint: #6E6784;
+  --purple: #8B5CF6;
+  --purple-soft: #C4B5FD;
+  --purple-deep: #4C1D95;
+  --p1: #FFFFFF;
+  --p2: #C4B5FD;
+  --p3: #8B5CF6;
+  --display: "Space Grotesk", "Segoe UI", Helvetica, Arial, sans-serif;
+  --body: "Inter", "Segoe UI", Helvetica, Arial, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { background: var(--bg); }
+body {
+  background: var(--bg); color: var(--fg); font-family: var(--body);
+  font-size: 16px; line-height: 1.55; -webkit-font-smoothing: antialiased;
+}
+.wrap {
+  max-width: 1080px; margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; margin: 0; letter-spacing: -0.01em; }
+.eyebrow {
+  font-family: var(--display); font-size: 0.78rem; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 0.18em; color: var(--purple-soft);
+}
+.num { font-variant-numeric: tabular-nums; }
+
+/* HERO */
+.hero {
+  position: relative; overflow: hidden;
+  margin-top: calc(-1 * env(safe-area-inset-top, 0px));
+  padding-top: calc(env(safe-area-inset-top, 0px) + 4.5rem);
+  padding-bottom: 4rem;
+  background:
+    radial-gradient(60rem 30rem at 85% -10%, rgba(139, 92, 246, 0.35), transparent 60%),
+    radial-gradient(40rem 25rem at -10% 120%, rgba(76, 29, 149, 0.45), transparent 60%),
+    var(--bg);
+  border-bottom: 1px solid var(--line);
+}
+.hero .wrap { display: grid; gap: 2.5rem; }
+.hero h1 { font-size: clamp(2.4rem, 6vw, 4rem); font-weight: 700; line-height: 1.02; }
+.hero h1 span { color: var(--purple-soft); }
+.hero-sub { color: var(--muted); margin-top: 0.75rem; font-size: 1.05rem; }
+.total-label { margin-bottom: 0.4rem; }
+.total {
+  font-family: var(--display); font-weight: 700; line-height: 1;
+  font-size: clamp(3rem, 11vw, 6.5rem); letter-spacing: -0.03em;
+}
+.total small { font-size: 0.42em; color: var(--muted); font-weight: 500; margin-right: 0.2em; vertical-align: 0.55em; }
+.chips { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1.4rem; }
+.chip {
+  border: 1px solid var(--line); background: rgba(20, 18, 28, 0.7);
+  padding: 0.4rem 0.85rem; border-radius: 999px; font-size: 0.9rem; color: var(--muted);
+}
+.chip b { color: var(--fg); font-weight: 600; }
+.share { display: flex; height: 10px; border-radius: 999px; overflow: hidden; background: var(--surface-2); margin-top: 2rem; max-width: 640px; }
+.share i { display: block; height: 100%; }
+.share-legend { display: flex; flex-wrap: wrap; gap: 1.2rem; margin-top: 0.8rem; font-size: 0.88rem; color: var(--muted); }
+.dot { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 0.45rem; vertical-align: 0; }
+
+/* SEÇÕES */
+section { padding-block: 4.5rem 0; }
+.sec-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 0.5rem 2rem; margin-bottom: 1.8rem; }
+.sec-head h2 { font-size: clamp(1.6rem, 3.4vw, 2.2rem); font-weight: 600; margin-top: 0.35rem; }
+.sec-head p { color: var(--muted); margin: 0; max-width: 40ch; }
+
+/* PESSOAS */
+.people { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+.person {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 20px;
+  padding: 1.6rem; display: grid; gap: 1.1rem; min-width: 0;
+}
+.person-top { display: flex; align-items: center; gap: 0.8rem; }
+.avatar {
+  width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center;
+  font-family: var(--display); font-weight: 700; color: var(--bg); font-size: 1.1rem; flex: none;
+}
+.person h3 { font-size: 1.2rem; font-weight: 600; }
+.person .val { font-family: var(--display); font-size: clamp(1.8rem, 3.6vw, 2.3rem); font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; }
+.meter { height: 6px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
+.meter i { display: block; height: 100%; border-radius: 999px; }
+.person .meta { color: var(--muted); font-size: 0.9rem; }
+.person .last { color: var(--faint); font-size: 0.85rem; border-top: 1px solid var(--line); padding-top: 0.9rem; min-width: 0; overflow-wrap: anywhere; }
+
+/* GRÁFICO MENSAL */
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 1.5rem; min-width: 0; }
+.chart-scroll { overflow-x: auto; }
+.chart svg { display: block; width: 100%; height: auto; min-width: 420px; }
+.legend { display: flex; flex-wrap: wrap; gap: 1.2rem; margin-top: 1rem; color: var(--muted); font-size: 0.88rem; }
+
+/* CATEGORIAS */
+.cats { display: grid; gap: 1.1rem; }
+.cat { display: grid; grid-template-columns: minmax(0, 15rem) minmax(0, 1fr) auto; align-items: center; gap: 1rem; }
+.cat-name { font-weight: 500; min-width: 0; overflow-wrap: anywhere; }
+.cat-bar { height: 14px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
+.cat-bar i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--purple-deep), var(--purple)); min-width: 14px; }
+.cat-val { font-family: var(--display); font-weight: 600; text-align: right; }
+
+/* LANÇAMENTOS */
+.months { display: grid; gap: 2rem; }
+.month h3 { font-size: 1rem; font-weight: 600; color: var(--purple-soft); margin-bottom: 0.6rem; display: flex; justify-content: space-between; gap: 1rem; }
+.month h3 span { color: var(--muted); font-weight: 500; text-transform: none; }
+.entries { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.entry {
+  display: grid; grid-template-columns: 4.2rem minmax(0, 1fr) auto; gap: 1rem; align-items: center;
+  padding: 1rem 0; border-bottom: 1px solid var(--line);
+}
+.entry .date { color: var(--muted); font-size: 0.9rem; }
+.entry .desc { min-width: 0; }
+.entry .desc b { font-weight: 600; overflow-wrap: anywhere; }
+.entry .sub { color: var(--faint); font-size: 0.85rem; margin-top: 0.15rem; display: flex; flex-wrap: wrap; gap: 0.25rem 0.6rem; align-items: center; }
+.tag { display: inline-flex; align-items: center; gap: 0.35rem; color: var(--fg); font-size: 0.82rem; font-weight: 500; }
+.entry .amount { font-family: var(--display); font-weight: 600; font-size: 1.1rem; text-align: right; white-space: nowrap; }
+.entry a { color: var(--purple-soft); }
+.empty { color: var(--muted); padding: 2rem; text-align: center; border: 1px dashed var(--line); border-radius: 16px; }
+
+/* NOTAS + RODAPÉ */
+.notes { white-space: pre-wrap; color: var(--fg); font-size: 1.02rem; max-width: 65ch; }
+footer { padding-block: 4.5rem 3rem; color: var(--faint); font-size: 0.85rem; }
+footer .wrap { border-top: 1px solid var(--line); padding-top: 1.5rem; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 2rem; }
+
+a:focus-visible { outline: 2px solid var(--purple); outline-offset: 3px; border-radius: 4px; }
+
+@media (max-width: 760px) {
+  .people { grid-template-columns: minmax(0, 1fr); }
+  .cat { grid-template-columns: minmax(0, 1fr) auto; }
+  .cat-bar { grid-column: 1 / -1; grid-row: 2; }
+  .entry { grid-template-columns: minmax(0, 1fr) auto; }
+  .entry .date { grid-column: 1 / -1; font-size: 0.82rem; margin-bottom: -0.6rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .meter i, .cat-bar i, .share i { animation: grow 0.9s cubic-bezier(.2,.7,.2,1) both; transform-origin: left; }
+  @keyframes grow { from { transform: scaleX(0.02); } to { transform: scaleX(1); } }
+}
+</style>
+
+<header class="hero">
+  <div class="wrap">
+    <div>
+      <div class="eyebrow">TikTok Shop · Pardinho, Luan e Felipe</div>
+      <h1 style="margin-top:0.9rem">Controle de <span>Gastos</span></h1>
+      <p class="hero-sub">Tudo o que o grupo já colocou no negócio, quem colocou e onde foi parar.</p>
+    </div>
+    <div>
+      <div class="eyebrow total-label">Total investido</div>
+      <div class="total num" id="total"><small>R$</small>0,00</div>
+      <div class="chips" id="chips"></div>
+      <div class="share" id="share" aria-hidden="true"></div>
+      <div class="share-legend" id="share-legend"></div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section>
+    <div class="wrap">
+      <div class="sec-head">
+        <div><div class="eyebrow">Por pessoa</div><h2>Quanto cada um colocou</h2></div>
+      </div>
+      <div class="people" id="people"></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="sec-head">
+        <div><div class="eyebrow">Linha do tempo</div><h2>Mês a mês</h2></div>
+        <p>Cada barra é um mês, dividida pelo que cada um colocou.</p>
+      </div>
+      <div class="panel chart">
+        <div class="chart-scroll" id="chart"></div>
+        <div class="legend" id="chart-legend"></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="sec-head">
+        <div><div class="eyebrow">Categorias</div><h2>Para onde foi o dinheiro</h2></div>
+      </div>
+      <div class="panel"><div class="cats" id="cats"></div></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="sec-head">
+        <div><div class="eyebrow">Histórico</div><h2>Todos os lançamentos</h2></div>
+        <p>Do mais recente para o mais antigo.</p>
+      </div>
+      <div class="months" id="months"></div>
+    </div>
+  </section>
+
+  <section id="notes-sec" hidden>
+    <div class="wrap">
+      <div class="sec-head"><div><div class="eyebrow">Combinados</div><h2>Anotações</h2></div></div>
+      <div class="panel"><div class="notes" id="notes"></div></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span id="updated"></span>
+    <span>Fonte: repositório controle-gastos no GitHub</span>
+  </div>
+</footer>
+
+<script id="dados" type="application/json">{"pessoas": ["Pardinho", "Luan", "Felipe"], "atualizado": "03/12/2026 às 14:07", "notas": "", "lancamentos": [{"id": 1, "data": "2026-12-03", "pessoa": "Luan", "categoria": "Estoque / produto", "descricao": "1 caixa de mini aspirador (1 CX)", "valor": 1330.0, "forma_pagamento": "", "comprovante": "", "observacao": ""}, {"id": 2, "data": "2026-12-03", "pessoa": "Luan", "categoria": "Estoque / produto", "descricao": "1 caixa de mini aspirador (1 CX)", "valor": 1330.0, "forma_pagamento": "", "comprovante": "", "observacao": ""}, {"id": 3, "data": "2026-12-03", "pessoa": "Luan", "categoria": "Anúncios / tráfego pago", "descricao": "TikTok Ads", "valor": 60.0, "forma_pagamento": "", "comprovante": "", "observacao": ""}, {"id": 4, "data": "2026-12-03", "pessoa": "Luan", "categoria": "Documentação / certificado", "descricao": "Certificado digital", "valor": 30.0, "forma_pagamento": "", "comprovante": "", "observacao": ""}, {"id": 5, "data": "2026-12-03", "pessoa": "Pardinho", "categoria": "Ferramentas e assinaturas", "descricao": "GameMarketing", "valor": 39.0, "forma_pagamento": "", "comprovante": "", "observacao": ""}, {"id": 6, "data": "2026-12-03", "pessoa": "Pardinho", "categoria": "Documentação / certificado", "descricao": "Certificado digital", "valor": 30.0, "forma_pagamento": "", "comprovante": "", "observacao": ""}, {"id": 7, "data": "2026-12-03", "pessoa": "Felipe", "categoria": "Documentação / certificado", "descricao": "Certificado digital", "valor": 30.0, "forma_pagamento": "", "comprovante": "", "observacao": ""}]}</script>
+<script>
+(function () {
+  var D = JSON.parse(document.getElementById("dados").textContent);
+  var MESES = ["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
+  var MESES_L = ["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
+  var COR = {}; var vars = ["--p1","--p2","--p3"];
+  D.pessoas.forEach(function (p, i) { COR[p] = "var(" + vars[i % 3] + ")"; });
+
+  function brl(v, cents) {
+    return (cents === false ? Math.round(v) : v).toLocaleString("pt-BR", {
+      minimumFractionDigits: cents === false ? 0 : 2, maximumFractionDigits: cents === false ? 0 : 2 });
+  }
+  function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+  function dm(iso) { var p = iso.split("-"); return p[2] + "/" + p[1]; }
+  function dmy(iso) { var p = iso.split("-"); return p[2] + "/" + p[1] + "/" + p[0]; }
+
+  var L = D.lancamentos;
+  var total = L.reduce(function (s, r) { return s + r.valor; }, 0);
+  var por = {}, qtd = {}, ult = {};
+  D.pessoas.forEach(function (p) { por[p] = 0; qtd[p] = 0; });
+  L.forEach(function (r) {
+    por[r.pessoa] += r.valor; qtd[r.pessoa]++;
+    if (!ult[r.pessoa] || r.data > ult[r.pessoa].data || (r.data === ult[r.pessoa].data && r.id > ult[r.pessoa].id)) ult[r.pessoa] = r;
+  });
+
+  // HERO
+  document.getElementById("total").innerHTML = "<small>R$</small>" + brl(total);
+  var chips = document.getElementById("chips");
+  var datas = L.map(function (r) { return r.data; }).sort();
+  chips.appendChild(el("span", "chip", "<b class='num'>" + L.length + "</b> lançamento" + (L.length === 1 ? "" : "s")));
+  if (datas.length) {
+    var per = datas[0] === datas[datas.length - 1] ? "desde <b>" + dmy(datas[0]) + "</b>" : "<b>" + dmy(datas[0]) + "</b> a <b>" + dmy(datas[datas.length - 1]) + "</b>";
+    chips.appendChild(el("span", "chip", per));
+    var maior = L.slice().sort(function (a, b) { return b.valor - a.valor; })[0];
+    chips.appendChild(el("span", "chip", "maior gasto <b class='num'>R$ " + brl(maior.valor) + "</b>"));
+  }
+  var share = document.getElementById("share"), sl = document.getElementById("share-legend");
+  D.pessoas.forEach(function (p) {
+    if (total > 0 && por[p] > 0) { var i = el("i"); i.style.width = (por[p] / total * 100) + "%"; i.style.background = COR[p]; share.appendChild(i); }
+    sl.appendChild(el("span", "", "<span class='dot' style='background:" + COR[p] + "'></span>" + esc(p)));
+  });
+
+  // PESSOAS
+  var maxP = Math.max.apply(null, D.pessoas.map(function (p) { return por[p]; }).concat([0]));
+  var people = document.getElementById("people");
+  D.pessoas.forEach(function (p) {
+    var c = el("article", "person");
+    c.innerHTML =
+      "<div class='person-top'><div class='avatar' style='background:" + COR[p] + "'>" + esc(p[0]) + "</div><h3>" + esc(p) + "</h3></div>" +
+      "<div class='val num'>R$ " + brl(por[p]) + "</div>" +
+      "<div class='meter'><i style='width:" + (maxP ? por[p] / maxP * 100 : 0) + "%;background:" + COR[p] + "'></i></div>" +
+      "<div class='meta num'>" + qtd[p] + " lançamento" + (qtd[p] === 1 ? "" : "s") + "</div>" +
+      "<div class='last'>" + (ult[p] ? "Último: " + esc(ult[p].descricao) + " · " + dm(ult[p].data) : "Nenhum gasto ainda") + "</div>";
+    people.appendChild(c);
+  });
+
+  // GRÁFICO MENSAL (SVG)
+  var chart = document.getElementById("chart");
+  if (!L.length) { chart.appendChild(el("div", "empty", "Nenhum lançamento ainda")); }
+  else {
+    var bym = {};
+    L.forEach(function (r) { var k = r.data.slice(0, 7); bym[k] = bym[k] || {}; bym[k][r.pessoa] = (bym[k][r.pessoa] || 0) + r.valor; });
+    var ks = Object.keys(bym).sort(), meses = [];
+    var y = +ks[0].slice(0, 4), m = +ks[0].slice(5, 7), fy = +ks[ks.length - 1].slice(0, 4), fm = +ks[ks.length - 1].slice(5, 7);
+    while (y < fy || (y === fy && m <= fm)) { meses.push(y + "-" + (m < 10 ? "0" : "") + m); m++; if (m > 12) { m = 1; y++; } }
+    meses = meses.slice(-12);
+    var tots = meses.map(function (k) { var s = 0; for (var p in (bym[k] || {})) s += bym[k][p]; return s; });
+    var mx = Math.max.apply(null, tots);
+    var raw = mx / 4, pow = Math.pow(10, Math.floor(Math.log10(raw))), step = pow;
+    [1, 2, 2.5, 5, 10].some(function (f) { step = pow * f; return step >= raw; });
+    var top = step * 4; while (top < mx) top += step;
+    var W = 960, H = 340, x0 = 84, x1 = W - 16, y0 = 34, y1 = H - 40;
+    var s = "<svg viewBox='0 0 " + W + " " + H + "' role='img' aria-label='Gastos por mês'>";
+    for (var i = 0; i <= 4; i++) {
+      var v = top * i / 4, yy = y1 - (y1 - y0) * i / 4;
+      s += "<line x1='" + x0 + "' x2='" + x1 + "' y1='" + yy + "' y2='" + yy + "' stroke='var(--line)' />";
+      s += "<text x='" + (x0 - 12) + "' y='" + (yy + 4) + "' text-anchor='end' fill='var(--faint)' font-size='12' font-family='Inter, sans-serif'>R$ " + brl(v, false) + "</text>";
+    }
+    var slot = (x1 - x0) / meses.length, bw = Math.min(72, slot * 0.5);
+    meses.forEach(function (k, idx) {
+      var cx = x0 + slot * (idx + 0.5), yc = y1;
+      D.pessoas.forEach(function (p) {
+        var v = (bym[k] || {})[p] || 0; if (v <= 0) return;
+        var h = v / top * (y1 - y0);
+        s += "<rect x='" + (cx - bw / 2) + "' y='" + (yc - h) + "' width='" + bw + "' height='" + Math.max(h, 1.5) + "' fill='" + COR[p] + "'><title>" + esc(p) + ": R$ " + brl(v) + "</title></rect>";
+        yc -= h;
+      });
+      if (tots[idx] > 0) s += "<text x='" + cx + "' y='" + (yc - 10) + "' text-anchor='middle' fill='var(--fg)' font-size='14' font-weight='600' font-family='Space Grotesk, sans-serif'>R$ " + brl(tots[idx], false) + "</text>";
+      var mi = +k.slice(5, 7) - 1;
+      s += "<text x='" + cx + "' y='" + (y1 + 24) + "' text-anchor='middle' fill='var(--muted)' font-size='13' font-family='Inter, sans-serif'>" + MESES[mi] + "/" + k.slice(2, 4) + "</text>";
+    });
+    chart.innerHTML = s + "</svg>";
+  }
+  var lg = document.getElementById("chart-legend");
+  D.pessoas.forEach(function (p) { lg.appendChild(el("span", "", "<span class='dot' style='background:" + COR[p] + "'></span>" + esc(p))); });
+
+  // CATEGORIAS
+  var cats = document.getElementById("cats"), bc = {};
+  L.forEach(function (r) { bc[r.categoria] = (bc[r.categoria] || 0) + r.valor; });
+  var ck = Object.keys(bc).sort(function (a, b) { return bc[b] - bc[a]; });
+  if (!ck.length) cats.appendChild(el("div", "empty", "Nenhum lançamento ainda"));
+  ck.forEach(function (c) {
+    var row = el("div", "cat");
+    row.innerHTML = "<div class='cat-name'>" + esc(c) + "</div><div class='cat-bar'><i style='width:" + (bc[c] / bc[ck[0]] * 100) + "%'></i></div><div class='cat-val num'>R$ " + brl(bc[c]) + "</div>";
+    cats.appendChild(row);
+  });
+
+  // LANÇAMENTOS
+  var months = document.getElementById("months");
+  if (!L.length) months.appendChild(el("div", "empty", "Nenhum lançamento ainda. Mande o primeiro gasto pelo chat."));
+  var ord = L.slice().sort(function (a, b) { return a.data < b.data ? 1 : a.data > b.data ? -1 : b.id - a.id; });
+  var grupos = [], atual = null;
+  ord.forEach(function (r) { var k = r.data.slice(0, 7); if (!atual || atual.k !== k) { atual = { k: k, itens: [] }; grupos.push(atual); } atual.itens.push(r); });
+  grupos.forEach(function (g) {
+    var soma = g.itens.reduce(function (s, r) { return s + r.valor; }, 0);
+    var box = el("div", "month");
+    var nm = MESES_L[+g.k.slice(5, 7) - 1]; box.appendChild(el("h3", "", nm.charAt(0).toUpperCase() + nm.slice(1) + " de " + g.k.slice(0, 4) + "<span class='num'>R$ " + brl(soma) + "</span>"));
+    var ul = el("ul", "entries");
+    g.itens.forEach(function (r) {
+      var sub = ["<span class='tag'><span class='dot' style='background:" + COR[r.pessoa] + ";margin:0'></span>" + esc(r.pessoa) + "</span>", esc(r.categoria)];
+      if (r.forma_pagamento) sub.push(esc(r.forma_pagamento));
+      if (r.comprovante && /^https?:\/\//.test(r.comprovante)) sub.push("<a href='" + esc(r.comprovante) + "' target='_blank' rel='noopener'>comprovante</a>");
+      if (r.observacao) sub.push(esc(r.observacao));
+      var li = el("li", "entry");
+      li.innerHTML = "<div class='date num'>" + dm(r.data) + "</div><div class='desc'><b>" + esc(r.descricao) + "</b><div class='sub'>" + sub.join("<span aria-hidden='true'>·</span>") + "</div></div><div class='amount num'>R$ " + brl(r.valor) + "</div>";
+      ul.appendChild(li);
+    });
+    box.appendChild(ul);
+    months.appendChild(box);
+  });
+
+  // NOTAS + RODAPÉ
+  if (D.notas) { document.getElementById("notes").textContent = D.notas; document.getElementById("notes-sec").hidden = false; }
+  document.getElementById("updated").textContent = "Atualizado em " + D.atualizado;
+})();
+</script>
