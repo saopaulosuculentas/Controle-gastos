@@ -20,4 +20,4 @@ O Claude registra o gasto, atualiza a apresentação e publica no `main`.
 
 ## Página fora do GitHub
 
-O `gerar.py` também gera o `lp.html` (a partir do modelo `lp_modelo.html`), uma página no estilo landing page com os mesmos dados. O Claude publica essa página no claude.ai a cada atualização, sempre no mesmo link.
+O `gerar.py` também gera o `index.html` (a partir do modelo `lp_modelo.html`), uma página no estilo landing page com os mesmos dados. Ela fica no ar pelo GitHub Pages: https://saopaulosuculentas.github.io/Controle-gastos/

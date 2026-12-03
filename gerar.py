@@ -26,7 +26,7 @@ CONFIG = PASTA / "config.json"
 SAIDA = PASTA / "README.md"
 SLIDES = PASTA / "slides"
 LP_MODELO = PASTA / "lp_modelo.html"
-LP = PASTA / "lp.html"
+LP = PASTA / "index.html"
 
 COLUNAS = ["id", "data", "pessoa", "categoria", "descricao", "valor",
            "forma_pagamento", "comprovante", "observacao"]
@@ -370,7 +370,7 @@ def main():
     notas = ler_notas()
     SAIDA.write_text(documento(cfg, linhas, agora_dt.strftime("%Y%m%d%H%M")), encoding="utf-8")
     LP.write_text(pagina(cfg, linhas, agora, notas), encoding="utf-8")
-    print("Gerado: README.md, slides/ e lp.html")
+    print("Gerado: README.md, slides/ e index.html")
 
 
 if __name__ == "__main__":

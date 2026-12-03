@@ -1,10 +1,10 @@
-<img src="slides/01-capa.svg?v=202612031407" alt="Capa: total investido" width="100%">
+<img src="slides/01-capa.svg?v=202612031415" alt="Capa: total investido" width="100%">
 
-<img src="slides/02-pessoas.svg?v=202612031407" alt="Quanto cada um colocou" width="100%">
+<img src="slides/02-pessoas.svg?v=202612031415" alt="Quanto cada um colocou" width="100%">
 
-<img src="slides/03-mes-a-mes.svg?v=202612031407" alt="Gastos mês a mês" width="100%">
+<img src="slides/03-mes-a-mes.svg?v=202612031415" alt="Gastos mês a mês" width="100%">
 
-<img src="slides/04-categorias.svg?v=202612031407" alt="Gastos por categoria" width="100%">
+<img src="slides/04-categorias.svg?v=202612031415" alt="Gastos por categoria" width="100%">
 
 ## 🧾 Lançamentos
 
