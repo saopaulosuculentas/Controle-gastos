@@ -1,0 +1,33 @@
+{
+  "pessoas": [
+    "Pardinho",
+    "Luan",
+    "Felipe"
+  ],
+  "cores": {
+    "Pardinho": "#FFFFFF",
+    "Luan": "#C4B5FD",
+    "Felipe": "#8B5CF6"
+  },
+  "categorias": [
+    "Estoque / produto",
+    "Amostras",
+    "Anúncios / tráfego pago",
+    "Ferramentas e assinaturas",
+    "Frete / envio",
+    "Embalagem",
+    "Equipamentos",
+    "Mentoria / cursos",
+    "Documentação / certificado",
+    "Taxas / impostos",
+    "Outros"
+  ],
+  "formas_pagamento": [
+    "Pix",
+    "Cartão de crédito",
+    "Cartão de débito",
+    "Dinheiro",
+    "Boleto",
+    "Transferência"
+  ]
+}
